@@ -1,0 +1,1321 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Database Buddy</title>
+<meta name="claude:search" content="Interactive lesson that teaches how Python talks to a SQL database with sqlite3, in very simple kid-friendly language. Has a code editor that runs sample programs and shows the resulting tables, CRUD examples, common mistakes, a cheat sheet and a quiz. Like a SQL playground or beginner tutorial.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=JetBrains+Mono:wght@400;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Layout concept: a school exercise book. Blue-ink headings, highlighter-yellow code boxes, pink margin rules. */
+:root{
+  --bg:#f3f6fb;--surface:#ffffff;--surface2:#e8eff9;--fg:#12223a;--muted:#52627a;--line:#d3ddec;
+  --accent:#1d62d8;--accent-ink:#ffffff;--accent-soft:#dbe7fc;--pink:#e03c7f;
+  --ok:#127a4d;--ok-soft:#d6f1e3;--warn:#8f5400;--warn-soft:#ffe9bd;--bad:#b4232f;--bad-soft:#fddfe2;
+  --code-bg:#fff8cf;--code-fg:#2a2300;--code-line:#e6d77c;--code-gutter:#f6eaa6;--code-muted:#8a7b2a;
+  --hl-bg:rgba(29,98,216,.16);--term-bg:#10192b;--term-fg:#dbe7ff;
+  --font-display:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1626;--surface:#162238;--surface2:#1e2d49;--fg:#e6edfb;--muted:#9db0cf;--line:#2b3c5c;
+  --accent:#6aa2ff;--accent-ink:#0b1426;--accent-soft:#213a68;--pink:#ff6fa5;
+  --ok:#5fd69b;--ok-soft:#153a2a;--warn:#ffc25c;--warn-soft:#3c2d0e;--bad:#ff8a93;--bad-soft:#43181c;
+  --code-bg:#1a2540;--code-fg:#f4efc8;--code-line:#32446b;--code-gutter:#141e36;--code-muted:#6f82ab;
+  --hl-bg:rgba(106,162,255,.22);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1626;--surface:#162238;--surface2:#1e2d49;--fg:#e6edfb;--muted:#9db0cf;--line:#2b3c5c;
+  --accent:#6aa2ff;--accent-ink:#0b1426;--accent-soft:#213a68;--pink:#ff6fa5;
+  --ok:#5fd69b;--ok-soft:#153a2a;--warn:#ffc25c;--warn-soft:#3c2d0e;--bad:#ff8a93;--bad-soft:#43181c;
+  --code-bg:#1a2540;--code-fg:#f4efc8;--code-line:#32446b;--code-gutter:#141e36;--code-muted:#6f82ab;
+  --hl-bg:rgba(106,162,255,.22);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--font-body);margin:0;
+  padding-block:12px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--code-bg);color:var(--code-fg);padding:1px 6px;border-radius:5px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:8px 18px}
+.brand{font:600 1.3rem var(--font-display);display:flex;align-items:center;gap:10px}
+.brand svg{width:28px;height:28px}
+nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav a{color:var(--muted);text-decoration:none;font-weight:700;padding:6px 0}
+nav a:hover{color:var(--accent)}
+section{margin-top:60px;scroll-margin-top:12px}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.65rem,3.4vw,2.2rem);line-height:1.15;margin-bottom:10px}
+h2::after{content:"";display:block;width:76px;height:7px;margin-top:10px;border-top:2px solid var(--pink);border-bottom:2px solid var(--accent)}
+h3{font-size:1.2rem;line-height:1.25}
+.lede{color:var(--muted);max-width:64ch;margin:0 0 24px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center;padding:clamp(18px,4vw,40px);border-radius:20px;border:1px solid var(--line);
+  background-color:var(--surface);
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.hero h1{font-size:clamp(2rem,5.2vw,3.3rem);line-height:1.08;margin-bottom:14px}
+.hero p{max-width:52ch;margin:0 0 20px;background:var(--surface);display:inline-block;padding:2px 0}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:700 .95rem var(--font-body);min-height:44px;padding:9px 18px;border-radius:999px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--accent-soft)}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{min-height:38px;padding:6px 14px;font-size:.88rem}
+.btn:disabled{opacity:.55;cursor:default}
+.scene{width:100%;height:auto;background:var(--surface);border-radius:14px;border:1px solid var(--line)}
+.scene .s-box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:3}
+.scene .s-cab{fill:var(--code-bg);stroke:var(--pink);stroke-width:3}
+.scene .s-drawer{fill:none;stroke:var(--pink);stroke-width:2}
+.scene .s-bridge{fill:none;stroke:var(--muted);stroke-width:3;stroke-dasharray:8 7}
+.scene .s-t{font:600 17px var(--font-display);fill:var(--fg)}
+.scene .s-s{font:600 12px var(--font-body);fill:var(--muted)}
+.scene .s-robot{fill:var(--pink)}
+.scene .s-note{fill:var(--code-bg);stroke:var(--code-line);stroke-width:1.5}
+.scene .s-notet{font:700 10px var(--font-mono);fill:var(--code-fg)}
+.scene .s-eye{fill:#fff}
+.robot{animation:ride 5s ease-in-out infinite}
+@keyframes ride{0%{transform:translateX(0)}42%{transform:translateX(176px)}58%{transform:translateX(176px)}100%{transform:translateX(0)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px 28px;margin:0}
+.gl>div{border-top:2px solid var(--line);padding-top:10px}
+.gl dt{font:600 1.15rem var(--font-display);color:var(--accent)}
+.gl dt small{font:600 .8rem var(--font-body);color:var(--muted);margin-left:6px}
+.gl dd{margin:4px 0 0}
+.gl .tech{display:block;color:var(--muted);font-size:.9rem;margin-top:4px}
+.explore{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start;margin-bottom:34px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seg button,.tabs button{font:700 .9rem var(--font-body);min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"],.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cap{min-height:3.4em;margin:12px 0 0;font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table.grid{border-collapse:collapse;width:100%;font-size:.94rem}
+table.grid th,table.grid td{border:1.5px solid var(--line);padding:6px 12px;text-align:left;white-space:nowrap}
+table.grid th{background:var(--surface2);font-weight:700}
+table.grid th small{display:block;font:600 .68rem var(--font-mono);color:var(--muted)}
+table.grid td.hl,table.grid th.hl{background:var(--hl-yellow,#ffe66d);color:#2a2300}
+table.grid td.hlk{background:var(--pink);color:#fff;font-weight:700}
+table.grid .nul{color:var(--muted);font-style:italic}
+tr.new td{background:var(--ok-soft)}
+tr.gone td{background:var(--bad-soft);text-decoration:line-through;color:var(--muted)}
+td.chg{background:var(--warn-soft)!important;font-weight:700}
+td.empty{color:var(--muted);font-style:italic;white-space:normal!important}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;counter-increment:s}
+.steps li::before{content:counter(s);grid-row:1/3;width:44px;height:44px;border-radius:50%;background:var(--pink);color:#fff;font:600 1.2rem var(--font-display);display:grid;place-items:center}
+.codebox{background:var(--code-bg);color:var(--code-fg);border:1.5px solid var(--code-line);border-radius:8px;padding:8px 12px;font:.9rem/1.5 var(--font-mono);overflow-x:auto;white-space:pre;margin:0}
+.steps p{margin:0}
+.note{color:var(--muted);font-size:.92rem;margin:14px 0 0}
+</style>
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.lab>div{min-width:0;display:grid;gap:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:10px 0 0}
+.tools label{font-weight:700;display:inline-flex;gap:6px;align-items:center;min-height:38px}
+.editor{position:relative;display:flex;background:var(--code-bg);border:2px solid var(--code-line);border-radius:10px;overflow:hidden;height:clamp(360px,62vh,560px)}
+.gutter{width:46px;flex:none;overflow:hidden;background:var(--code-gutter);color:var(--code-muted);padding:12px 8px 0 0;text-align:right;font:13.5px/22px var(--font-mono);border-right:1.5px solid var(--code-line)}
+.gutter pre{margin:0;font:inherit}
+.editor textarea{flex:1;min-width:0;border:0;background:transparent;color:var(--code-fg);font:13.5px/22px var(--font-mono);padding:12px 12px 40px;resize:none;outline:none;tab-size:4;white-space:pre;overflow:auto}
+.editor:focus-within{border-color:var(--accent)}
+.hlline{position:absolute;left:0;right:0;height:22px;background:var(--hl-bg);pointer-events:none;z-index:1}
+.hint{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.box h3{margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px}
+.box h3 small{font:600 .8rem var(--font-body);color:var(--muted)}
+.term{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:12px 14px;font:13px/1.55 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;min-height:90px;max-height:320px;overflow:auto;margin:0}
+.term .e{color:#ff9aa2}.term .d{color:#8fa3c7}
+.callouts{display:grid;gap:8px;margin-top:10px}
+.callouts:empty{display:none}
+.co{border-radius:10px;padding:10px 14px;font-size:.93rem;border:1.5px solid}
+.co b{display:block}
+.co.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--fg)}
+.co.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--fg)}
+.co.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--fg)}
+.co.info{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.file{border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.file>.fh{background:var(--surface2);padding:6px 12px;font:700 .85rem var(--font-mono);display:flex;justify-content:space-between;gap:8px}
+.tc{padding:10px 12px;border-top:1.5px solid var(--line)}
+.tc .tn{font:600 1.05rem var(--font-display);margin-bottom:6px;display:flex;gap:10px;align-items:baseline}
+.tc .tn small{font:600 .78rem var(--font-body);color:var(--muted)}
+.emptyfile{padding:16px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.82rem;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.trace{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:420px;overflow:auto}
+.trace li{border-left:5px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0;padding:8px 12px;cursor:pointer}
+.trace li.k-create,.trace li.k-insert,.trace li.k-save{border-color:var(--ok)}
+.trace li.k-update{border-color:var(--warn)}
+.trace li.k-delete,.trace li.k-error{border-color:var(--bad)}
+.trace li.k-setup{border-color:var(--muted)}
+.trace .ln{font:700 .72rem var(--font-mono);color:var(--muted)}
+.trace .tt{font-weight:700}
+.trace .dd{font-size:.88rem;color:var(--muted)}
+.trace pre{margin:6px 0 0;font:.78rem/1.4 var(--font-mono);white-space:pre-wrap;color:var(--code-fg);background:var(--code-bg);padding:4px 8px;border-radius:6px}
+.chl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.chl li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.chl .tick{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.chl li.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.chl .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chl .sol{display:none;margin-top:6px}
+.chl li.show .sol{display:block}
+.crud{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.crud article{background:var(--surface);border:1px solid var(--line);border-top:7px solid var(--accent);border-radius:12px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.crud .c-create{border-top-color:var(--ok)}.crud .c-update{border-top-color:var(--warn)}.crud .c-delete{border-top-color:var(--bad)}
+.crud h3 small{display:block;font:600 .82rem var(--font-body);color:var(--muted)}
+.crud p{margin:0}
+.mist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.mist article{border:1.5px dashed var(--bad);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start;background:var(--surface)}
+.mist p{margin:0}
+.rules{margin:18px 0 0;padding-left:1.2em;display:grid;gap:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:22px}
+.quiz{display:grid;gap:16px}
+.quiz fieldset{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px 14px;margin:0;background:var(--surface);min-width:0}
+.quiz legend{font-weight:800;padding:0 6px}
+.quiz .opts{display:grid;gap:8px;margin-top:6px}
+.opt{font:600 .95rem var(--font-body);text-align:left;padding:9px 14px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.why{margin:8px 0 0;font-size:.92rem;color:var(--muted)}
+.score{font:600 1.2rem var(--font-display);margin-top:8px}
+footer{margin-top:60px;color:var(--muted);font-size:.9rem}
+@media (max-width:900px){.lab,.explore,.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="5" fill="none" stroke="var(--accent)" stroke-width="2.5"/><path d="M2 10h24M2 18h24M10 2v24" stroke="var(--pink)" stroke-width="2"/></svg>Database Buddy</div>
+  <nav aria-label="Sections"><a href="#ideas">Big ideas</a><a href="#steps">Seven steps</a><a href="#playground">Playground</a><a href="#crud">CRUD</a><a href="#mistakes">Mistakes</a><a href="#cheat">Cheat sheet</a><a href="#quiz">Quiz</a></nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Teach Python to talk to a database</h1>
+    <p>A database is a notebook that never forgets. Python is a kid who wants to look things up in it. Meet each helper, then run the code from your book and watch the tables change.</p>
+    <div class="cta"><a class="btn primary" href="#playground">Open the playground</a><a class="btn" href="#ideas">Start with the big ideas</a></div>
+  </div>
+  <svg class="scene" viewBox="0 0 480 230" role="img" aria-label="A robot messenger carries a SQL note from Python across a bridge to the school.db cabinet">
+    <rect class="s-box" x="12" y="52" width="120" height="116" rx="14"/>
+    <text class="s-t" x="72" y="104" text-anchor="middle">Python</text><text class="s-s" x="72" y="126" text-anchor="middle">your program</text>
+    <rect class="s-cab" x="348" y="36" width="120" height="148" rx="10"/>
+    <rect class="s-drawer" x="360" y="50" width="96" height="30" rx="4"/><rect class="s-drawer" x="360" y="88" width="96" height="30" rx="4"/><rect class="s-drawer" x="360" y="126" width="96" height="30" rx="4"/>
+    <text class="s-t" x="408" y="206" text-anchor="middle">school.db</text>
+    <path class="s-bridge" d="M136 110 H344"/>
+    <text class="s-s" x="240" y="94" text-anchor="middle">connection (the bridge)</text>
+    <g class="robot">
+      <rect class="s-note" x="136" y="56" width="42" height="22" rx="4"/><text class="s-notet" x="157" y="71" text-anchor="middle">SQL</text>
+      <circle class="s-robot" cx="157" cy="110" r="17"/><circle class="s-eye" cx="151" cy="106" r="3.5"/><circle class="s-eye" cx="163" cy="106" r="3.5"/>
+      <text class="s-s" x="157" y="146" text-anchor="middle">cursor</text>
+    </g>
+  </svg>
+</div>
+
+<section id="ideas">
+  <h2>The big ideas, like you are five</h2>
+  <p class="lede">Every word in your book has a toy-sized version. Tap a button to light up a part of a table.</p>
+  <div class="explore">
+    <div class="panel">
+      <div class="seg" id="exSeg" role="group" aria-label="Show me a part of the table">
+        <button aria-pressed="true" data-m="row">A row</button><button aria-pressed="false" data-m="col">A column</button><button aria-pressed="false" data-m="cell">A cell</button><button aria-pressed="false" data-m="key">The ID</button>
+      </div>
+      <div class="scroll"><table class="grid" id="exTable"><thead><tr><th data-c="0">ID</th><th data-c="1">Name</th><th data-c="2">Age</th></tr></thead>
+        <tbody><tr><td data-r="0" data-c="0">1</td><td data-r="0" data-c="1">Ibrahim</td><td data-r="0" data-c="2">25</td></tr>
+        <tr><td data-r="1" data-c="0">2</td><td data-r="1" data-c="1">Zainab</td><td data-r="1" data-c="2">30</td></tr>
+        <tr><td data-r="2" data-c="0">3</td><td data-r="2" data-c="1">Kiran</td><td data-r="2" data-c="2">28</td></tr></tbody></table></div>
+      <p class="cap" id="exCap" aria-live="polite"></p>
+    </div>
+    <dl class="gl">
+      <div><dt>Database</dt><dd>A magic notebook the computer keeps. Everything has its own page, so nothing gets lost.</dd><span class="tech">Stores data in a file that stays after the program stops.</span></div>
+      <div><dt>Table</dt><dd>One page of the notebook, drawn as a grid.</dd><span class="tech">Rows and columns holding related data.</span></div>
+      <div><dt>Row<small>record</small></dt><dd>One card about one kid. Ali's whole card is one row.</dd></div>
+      <div><dt>Column<small>field</small></dt><dd>One question that every card answers, like age.</dd></div>
+      <div><dt>Primary key</dt><dd>A sticker number on each card, so two kids named Ali never get mixed up.</dd></div>
+    </dl>
+  </div>
+  <dl class="gl">
+    <div><dt>SQL</dt><dd>The magic words the notebook understands. You write a short note and the notebook obeys.</dd><span class="tech">Structured Query Language: INSERT, SELECT, UPDATE, DELETE.</span></div>
+    <div><dt>Connection</dt><dd>A bridge between Python's room and the notebook's room. No bridge, no talking.</dd><span class="tech">Made with <code>sqlite3.connect()</code>.</span></div>
+    <div><dt>Cursor</dt><dd>A tiny robot. You give it a SQL note, it runs across the bridge and brings back the answer.</dd><span class="tech">Made with <code>connection.cursor()</code>.</span></div>
+    <div><dt>Commit</dt><dd>The save button in a video game. Skip it and your progress disappears when you switch off.</dd><span class="tech">Needed after INSERT, UPDATE and DELETE.</span></div>
+    <div><dt>sqlite3</dt><dd>A small notebook that fits in your school bag. It lives in one file.</dd><span class="tech">Built into Python. Great for learning and small apps.</span></div>
+    <div><dt>MySQL</dt><dd>A giant library with many librarians and a password at the door.</dd><span class="tech">Used for big, busy systems. You connect with host, user and password.</span></div>
+  </dl>
+</section>
+
+<section id="steps">
+  <h2>Seven steps every program takes</h2>
+  <p class="lede">Your book lists five (connect, cursor, execute, fetch, close). Here they are with the import and the save button added.</p>
+  <ol class="steps">
+    <li><pre class="codebox">import sqlite3</pre><p>Take the database toolbox out of Python's cupboard.</p></li>
+    <li><pre class="codebox">connection = sqlite3.connect("school.db")</pre><p>Build the bridge. If the notebook does not exist yet, the computer makes a new one.</p></li>
+    <li><pre class="codebox">cursor = connection.cursor()</pre><p>Wake up the robot messenger.</p></li>
+    <li><pre class="codebox">cursor.execute("SELECT * FROM students")</pre><p>Whisper a SQL note to the robot. The star means "every column".</p></li>
+    <li><pre class="codebox">connection.commit()</pre><p>Press save. Only needed when you added, changed or deleted something.</p></li>
+    <li><pre class="codebox">records = cursor.fetchall()</pre><p>The robot hands you everything it found, as a list of rows.</p></li>
+    <li><pre class="codebox">connection.close()</pre><p>Hang up the phone when you are finished.</p></li>
+  </ol>
+  <p class="note">The order moves around a little. Commit comes after changes, and fetchall comes after a SELECT.</p>
+</section>
+
+<section id="playground">
+  <h2>Run it yourself</h2>
+  <p class="lede">This playground understands the sqlite3 lines from your book, plus <code>print</code>, <code>for</code> loops and f-strings. It is a small pretend Python, so other Python features are not here. Your <code>school.db</code> lives on this page until you empty it or reload.</p>
+  <div class="lab">
+    <div>
+      <div>
+        <div class="tabs" id="tabs" role="group" aria-label="Pick a lesson"></div>
+        <div class="editor" id="editor">
+          <div class="gutter" aria-hidden="true"><pre id="nums"></pre></div>
+          <div class="hlline" id="hl" hidden></div>
+          <textarea id="code" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="Python code editor"></textarea>
+        </div>
+        <p class="hint">Tab indents. Ctrl or Cmd plus Enter runs. Press Esc, then Tab, to move focus out of the editor.</p>
+        <div class="tools">
+          <button class="btn primary" id="runBtn">Run code</button>
+          <label><input type="checkbox" id="slow"> Slow motion</label>
+          <button class="btn small" id="resetCode">Reset this lesson</button>
+          <button class="btn small" id="emptyDb">Empty school.db</button>
+          <button class="btn small" id="seedDb">Add sample students</button>
+        </div>
+      </div>
+      <div class="panel box"><h3>What happened, step by step <small>tap a step to see its line</small></h3><ol class="trace" id="trace"><li class="k-setup"><span class="tt">Press Run code</span><div class="dd">Every step the robot takes will show up here.</div></li></ol></div>
+    </div>
+    <div>
+      <div class="panel box"><h3>Screen output <small>what print() shows</small></h3><pre class="term" id="console"></pre><div class="callouts" id="notes"></div></div>
+      <div class="panel box"><h3>school.db <small>the saved file</small></h3><div id="files"></div>
+        <div class="legend"><span><i style="background:var(--ok-soft)"></i>new row</span><span><i style="background:var(--warn-soft)"></i>changed value</span><span><i style="background:var(--bad-soft)"></i>removed row</span></div></div>
+      <div class="panel box"><h3>What SELECT brought back</h3><div id="result"><p class="hint">Run a SELECT to see the robot's answer here.</p></div></div>
+      <div class="panel box"><h3>Your turn <small>three small missions</small></h3><ul class="chl" id="chl"></ul><p class="hint" id="chStatus" aria-live="polite"></p></div>
+    </div>
+  </div>
+</section>
+
+<section id="crud">
+  <h2>CRUD: four things you do to data</h2>
+  <p class="lede">Create, Read, Update, Delete. Imagine a toy box. Each button loads the code into the playground and runs it.</p>
+  <div class="crud">
+    <article class="c-create"><h3>Create<small>INSERT</small></h3><p>Put a new toy in the box.</p><pre class="codebox">INSERT INTO students (name, age, grade)
+VALUES ('Zara', 13, '7th');</pre><p>Needs <code>commit()</code>.</p><button class="btn small" data-load="create">Try Create</button></article>
+    <article class="c-read"><h3>Read<small>SELECT</small></h3><p>Look at the toys without touching them.</p><pre class="codebox">SELECT * FROM students;</pre><p>Changes nothing, so no commit.</p><button class="btn small" data-load="read">Try Read</button></article>
+    <article class="c-update"><h3>Update<small>UPDATE</small></h3><p>Repaint one toy.</p><pre class="codebox">UPDATE students SET grade = '10th'
+WHERE name = 'Sara';</pre><p>WHERE picks the toy. Needs <code>commit()</code>.</p><button class="btn small" data-load="update">Try Update</button></article>
+    <article class="c-delete"><h3>Delete<small>DELETE</small></h3><p>Throw one toy away.</p><pre class="codebox">DELETE FROM students WHERE id = 1;</pre><p>Always use WHERE. Needs <code>commit()</code>.</p><button class="btn small" data-load="delete">Try Delete</button></article>
+  </div>
+</section>
+
+<section id="mistakes">
+  <h2>Mistakes everyone makes</h2>
+  <p class="lede">Break things on purpose here, where it is safe. Each button runs a program with one mistake in it.</p>
+  <div class="mist">
+    <article><h3>Forgetting commit()</h3><p>You played the whole level and never pressed save. Switch off the game and it is all gone.</p><button class="btn small" data-mistake="nocommit">Run it and see</button></article>
+    <article><h3>DELETE with no WHERE</h3><p>Saying "throw away toys" without saying which one. The robot throws away all of them.</p><button class="btn small" data-mistake="delall">Run it and see</button></article>
+    <article><h3>Spelling the table wrong</h3><p>The robot walks to a shelf called studentz. There is no such shelf.</p><button class="btn small" data-mistake="typo">Run it and see</button></article>
+    <article><h3>Forgetting import</h3><p>Using a tool you never took out of the toolbox.</p><button class="btn small" data-mistake="noimport">Run it and see</button></article>
+    <article><h3>Same ID twice</h3><p>Two cards with the same sticker number. The notebook says no.</p><button class="btn small" data-mistake="dupid">Run it and see</button></article>
+    <article><h3>Words without quotes</h3><p>Text values in SQL need quote marks, or the notebook thinks they are column names.</p><button class="btn small" data-mistake="noquotes">Run it and see</button></article>
+  </div>
+</section>
+
+<section id="cheat">
+  <h2>Cheat sheet</h2>
+  <p class="lede">The commands from Table 4.1, plus the Python words that carry them.</p>
+  <div class="two">
+    <div class="panel scroll"><table class="grid"><thead><tr><th>Command</th><th>Example</th><th>What it does</th></tr></thead><tbody>
+      <tr><td>CREATE TABLE</td><td><code>CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY, name TEXT)</code></td><td>Draws a new table</td></tr>
+      <tr><td>INSERT</td><td><code>INSERT INTO students (name, age) VALUES ('Ali', 14)</code></td><td>Adds a record</td></tr>
+      <tr><td>SELECT</td><td><code>SELECT * FROM students</code></td><td>Retrieves data</td></tr>
+      <tr><td>WHERE</td><td><code>SELECT name FROM students WHERE age &gt; 14</code></td><td>Filters rows</td></tr>
+      <tr><td>ORDER BY</td><td><code>SELECT * FROM students ORDER BY age DESC</code></td><td>Sorts rows</td></tr>
+      <tr><td>COUNT</td><td><code>SELECT COUNT(*) FROM students</code></td><td>Counts rows</td></tr>
+      <tr><td>UPDATE</td><td><code>UPDATE students SET age = 21 WHERE id = 1</code></td><td>Modifies a record</td></tr>
+      <tr><td>DELETE</td><td><code>DELETE FROM students WHERE id = 1</code></td><td>Removes a record</td></tr></tbody></table></div>
+    <div class="panel scroll"><table class="grid"><thead><tr><th>Python</th><th>Kid version</th></tr></thead><tbody>
+      <tr><td><code>sqlite3.connect("x.db")</code></td><td>Build the bridge</td></tr>
+      <tr><td><code>connection.cursor()</code></td><td>Wake the robot</td></tr>
+      <tr><td><code>cursor.execute(sql)</code></td><td>Send a note</td></tr>
+      <tr><td><code>cursor.execute(sql, (a, b))</code></td><td>Send a note with blanks (?) filled in</td></tr>
+      <tr><td><code>connection.commit()</code></td><td>Save</td></tr>
+      <tr><td><code>cursor.fetchall()</code></td><td>Get every row, as a list of tuples</td></tr>
+      <tr><td><code>cursor.fetchone()</code></td><td>Get the next single row</td></tr>
+      <tr><td><code>connection.close()</code></td><td>Hang up</td></tr></tbody></table></div>
+  </div>
+  <ul class="rules">
+    <li>Call <code>commit()</code> after every INSERT, UPDATE or DELETE.</li>
+    <li>Put WHERE on every UPDATE and DELETE, unless you truly mean every row.</li>
+    <li>Wrap text values in quotes. Numbers go without.</li>
+    <li>Use <code>?</code> blanks and a tuple when a value comes from a variable. It is safer than gluing text together.</li>
+    <li>Call <code>close()</code> when you are done.</li>
+  </ul>
+  <div class="panel" style="margin-top:20px"><h3>Going bigger with MySQL</h3><p>The ideas stay the same. Only the bridge changes, and blanks are written <code>%s</code> instead of <code>?</code>. This needs a real MySQL server, so it does not run here.</p>
+<pre class="codebox">import mysql.connector
+connection = mysql.connector.connect(
+    host="localhost", user="root",
+    password="your_password", database="school")
+cursor = connection.cursor()</pre></div>
+</section>
+
+<section id="quiz">
+  <h2>Quick quiz</h2>
+  <p class="lede">Seven questions. Tap an answer to see why.</p>
+  <div class="quiz" id="quizBox"></div>
+  <p class="score" id="score" aria-live="polite"></p>
+</section>
+
+<footer>Based on pages 54 to 56 of your textbook. The playground is a teaching simulator, so real Python and SQLite have many more features.</footer>
+</div>
+<script>
+const E=(function(){
+'use strict';
+class PyErr extends Error{constructor(t,m,l){super(m);this.ptype=t;this.pmsg=m;this.line=l||null;}}
+const clone=o=>JSON.parse(JSON.stringify(o));
+const tup=a=>{a.__t=true;return a;};
+const SQLE='sqlite3.OperationalError',SQLI='sqlite3.IntegrityError',SQLP='sqlite3.ProgrammingError';
+function pytype(v){if(v===null||v===undefined)return'NoneType';if(typeof v==='boolean')return'bool';if(typeof v==='number')return Number.isInteger(v)?'int':'float';if(typeof v==='string')return'str';if(Array.isArray(v))return v.__t?'tuple':'list';return'object';}
+function repr(v){
+  if(v===null||v===undefined)return'None';if(v===true)return'True';if(v===false)return'False';
+  if(typeof v==='number')return String(v);
+  if(typeof v==='string'){const q=(v.includes("'")&&!v.includes('"'))?'"':"'";return q+v.replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/\t/g,'\\t').split(q).join('\\'+q)+q;}
+  if(Array.isArray(v)){const it=v.map(repr);return v.__t?'('+it.join(', ')+(it.length===1?',':'')+')':'['+it.join(', ')+']';}
+  if(v&&v.__kind==='conn')return'<sqlite3.Connection object>';
+  if(v&&v.__kind==='cursor')return'<sqlite3.Cursor object>';
+  if(v&&v.__kind==='mod')return"<module 'sqlite3'>";
+  return String(v);
+}
+const str=v=>typeof v==='string'?v:repr(v);
+
+/* ---------- SQL ---------- */
+function sqlTok(sql){
+  const out=[];const re=/\s*(?:('(?:[^']|'')*')|("(?:[^"]|"")*")|(\d+\.\d+|\d+)|([A-Za-z_]\w*)|(<=|>=|<>|!=|==|\|\||[(),;*=<>?.+\-\/%]))/y;
+  let last=0;
+  while(last<sql.length&&!/^\s*$/.test(sql.slice(last))){
+    re.lastIndex=last;const m=re.exec(sql);
+    if(!m){throw new PyErr(SQLE,'unrecognized token: "'+sql.slice(last).trim().split(/\s+/)[0]+'"');}
+    const raw=m[0],s=m.index+(raw.length-raw.trimStart().length),e=m.index+raw.length;last=e;
+    if(m[1])out.push({t:'str',v:m[1].slice(1,-1).replace(/''/g,"'"),s,e});
+    else if(m[2])out.push({t:'id',v:m[2].slice(1,-1).replace(/""/g,'"'),s,e});
+    else if(m[3])out.push({t:'num',v:Number(m[3]),s,e});
+    else if(m[4])out.push({t:'word',v:m[4],u:m[4].toUpperCase(),s,e});
+    else out.push({t:'sym',v:m[5],s,e});
+  }
+  return out;
+}
+const lc=s=>String(s).toLowerCase();
+const colIdx=(cols,n)=>cols.findIndex(c=>lc(c.name)===lc(n));
+const findTable=(db,n)=>db.tables.find(t=>lc(t.name)===lc(n));
+function getTable(db,n){const t=findTable(db,n);if(!t)throw new PyErr(SQLE,'no such table: '+n);return t;}
+function cmpVals(a,b){
+  const num=x=>typeof x==='number';
+  if(num(a)&&typeof b==='string'&&/^\s*-?\d+(\.\d+)?\s*$/.test(b))b=Number(b);
+  else if(num(b)&&typeof a==='string'&&/^\s*-?\d+(\.\d+)?\s*$/.test(a))a=Number(a);
+  if(num(a)&&num(b))return a-b;
+  if(num(a))return-1;if(num(b))return 1;
+  return a<b?-1:a>b?1:0;
+}
+const truth=v=>v==null?null:(Number(v)!==0&&!Number.isNaN(Number(v)))?1:0;
+function ev(n,row,cols){
+  switch(n.t){
+    case'lit':return n.v;
+    case'col':{const i=colIdx(cols,n.name);if(i<0)throw new PyErr(SQLE,'no such column: '+n.name);return row[i];}
+    case'neg':{const v=ev(n.e,row,cols);return v==null?null:-v;}
+    case'bin':{const a=ev(n.l,row,cols),b=ev(n.r,row,cols);if(a==null||b==null)return null;
+      if(n.op==='||')return String(a)+String(b);const x=Number(a),y=Number(b);
+      if(n.op==='+')return x+y;if(n.op==='-')return x-y;if(n.op==='*')return x*y;if(n.op==='/')return y===0?null:x/y;return y===0?null:x%y;}
+    case'cmp':{const a=ev(n.l,row,cols),b=ev(n.r,row,cols);if(a==null||b==null)return null;const c=cmpVals(a,b);
+      return({'=':c===0,'==':c===0,'!=':c!==0,'<>':c!==0,'<':c<0,'>':c>0,'<=':c<=0,'>=':c>=0})[n.op]?1:0;}
+    case'and':{const l=truth(ev(n.l,row,cols)),r=truth(ev(n.r,row,cols));if(l===0||r===0)return 0;if(l===null||r===null)return null;return 1;}
+    case'or':{const l=truth(ev(n.l,row,cols)),r=truth(ev(n.r,row,cols));if(l===1||r===1)return 1;if(l===null||r===null)return null;return 0;}
+    case'not':{const v=truth(ev(n.e,row,cols));return v===null?null:1-v;}
+    case'isnull':{const v=ev(n.e,row,cols);return((v==null)!==n.neg)?1:0;}
+    case'like':{const a=ev(n.l,row,cols),p=ev(n.r,row,cols);if(a==null||p==null)return null;
+      const re=new RegExp('^'+String(p).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/%/g,'.*').replace(/_/g,'.')+'$','is');return(re.test(String(a))!==n.neg)?1:0;}
+    case'in':{const v=ev(n.e,row,cols);if(v==null)return null;const hit=n.list.some(x=>cmpVals(v,ev(x,row,cols))===0);return(hit!==n.neg)?1:0;}
+    case'between':{const v=ev(n.e,row,cols),a=ev(n.a,row,cols),b=ev(n.b,row,cols);if(v==null||a==null||b==null)return null;const hit=cmpVals(v,a)>=0&&cmpVals(v,b)<=0;return(hit!==n.neg)?1:0;}
+  }
+  return null;
+}
+class Sp{
+  constructor(sql,params){this.sql=sql;this.t=sqlTok(sql);this.p=0;this.params=params;this.pi=0;}
+  peek(o){return this.t[this.p+(o||0)];}
+  isW(...w){const x=this.t[this.p];return!!x&&x.t==='word'&&w.includes(x.u);}
+  eatW(w){if(this.isW(w)){this.p++;return true;}return false;}
+  isS(v){const x=this.t[this.p];return!!x&&x.t==='sym'&&x.v===v;}
+  eatS(v){if(this.isS(v)){this.p++;return true;}return false;}
+  fail(){const x=this.t[this.p];throw new PyErr(SQLE,x?'near "'+this.sql.slice(x.s,x.e)+'": syntax error':'incomplete input');}
+  needS(v){if(!this.eatS(v))this.fail();}
+  needW(w){if(!this.eatW(w))this.fail();}
+  ident(){const x=this.t[this.p];if(x&&(x.t==='word'||x.t==='id')){this.p++;return x.v;}this.fail();}
+  finish(){this.eatS(';');if(this.p<this.t.length)throw new PyErr(SQLP,'You can only execute one statement at a time.');}
+  skipItem(){let d=0;while(this.peek()){const x=this.peek();if(x.t==='sym'&&x.v==='(')d++;if(x.t==='sym'&&x.v===')'){if(d===0)break;d--;}if(d===0&&x.t==='sym'&&x.v===',')break;this.p++;}}
+  pOr(){let l=this.pAnd();while(this.eatW('OR'))l={t:'or',l,r:this.pAnd()};return l;}
+  pAnd(){let l=this.pNot();while(this.eatW('AND'))l={t:'and',l,r:this.pNot()};return l;}
+  pNot(){if(this.eatW('NOT'))return{t:'not',e:this.pNot()};return this.pCmp();}
+  pCmp(){
+    let l=this.pAdd();
+    for(;;){
+      const ops=['=','==','!=','<>','<','>','<=','>='];
+      if(ops.some(o=>this.isS(o))){const op=this.t[this.p++].v;l={t:'cmp',op,l,r:this.pAdd()};continue;}
+      if(this.isW('IS')){this.p++;const neg=this.eatW('NOT');this.needW('NULL');l={t:'isnull',e:l,neg};continue;}
+      const save=this.p;let neg=false;if(this.isW('NOT')){neg=true;this.p++;}
+      if(this.eatW('LIKE')){l={t:'like',l,r:this.pAdd(),neg};continue;}
+      if(this.eatW('IN')){this.needS('(');const list=[];do{list.push(this.pAdd());}while(this.eatS(','));this.needS(')');l={t:'in',e:l,list,neg};continue;}
+      if(this.eatW('BETWEEN')){const a=this.pAdd();this.needW('AND');const b=this.pAdd();l={t:'between',e:l,a,b,neg};continue;}
+      this.p=save;break;
+    }
+    return l;
+  }
+  pAdd(){let l=this.pMul();while(this.isS('+')||this.isS('-')||this.isS('||')){const op=this.t[this.p++].v;l={t:'bin',op,l,r:this.pMul()};}return l;}
+  pMul(){let l=this.pUn();while(this.isS('*')||this.isS('/')||this.isS('%')){const op=this.t[this.p++].v;l={t:'bin',op,l,r:this.pUn()};}return l;}
+  pUn(){if(this.eatS('-'))return{t:'neg',e:this.pUn()};if(this.eatS('+'))return this.pUn();return this.pPrim();}
+  pPrim(){
+    const x=this.t[this.p];if(!x)this.fail();
+    if(x.t==='num'||x.t==='str'){this.p++;return{t:'lit',v:x.v};}
+    if(x.t==='sym'&&x.v==='?'){this.p++;return{t:'lit',v:this.params[this.pi++]};}
+    if(x.t==='sym'&&x.v==='('){this.p++;const e=this.pOr();this.needS(')');return e;}
+    if(x.t==='word'&&x.u==='NULL'){this.p++;return{t:'lit',v:null};}
+    if(x.t==='word'&&(x.u==='TRUE'||x.u==='FALSE')){this.p++;return{t:'lit',v:x.u==='TRUE'?1:0};}
+    if(x.t==='word'||x.t==='id'){this.p++;if(this.isS('.')&&this.peek(1)){this.p++;return{t:'col',name:this.t[this.p++].v};}return{t:'col',name:x.v};}
+    this.fail();
+  }
+}
+function affinity(c,v){
+  if(v===null||v===undefined)return null;const ty=c.type||'';
+  if(/INT/.test(ty)&&typeof v==='string'&&/^\s*-?\d+\s*$/.test(v))return parseInt(v,10);
+  if(/CHAR|CLOB|TEXT/.test(ty)&&typeof v==='number')return String(v);
+  if(/REAL|FLOA|DOUB/.test(ty)&&typeof v==='string'&&/^\s*-?\d+(\.\d+)?\s*$/.test(v))return parseFloat(v);
+  return v;
+}
+const isIpk=c=>c.pk&&/INT/.test(c.type);
+function insertRow(t,vals,names){
+  const row=t.cols.map(()=>undefined);
+  if(names)names.forEach((n,k)=>{row[colIdx(t.cols,n)]=vals[k];});else vals.forEach((v,k)=>{row[k]=v;});
+  t.cols.forEach((c,i)=>{row[i]=row[i]===undefined?(c.def!==undefined?c.def:null):affinity(c,row[i]);});
+  const pki=t.cols.findIndex(isIpk);
+  if(pki>=0&&row[pki]===null)row[pki]=t.rows.reduce((m,r)=>Math.max(m,Number(r[pki])||0),0)+1;
+  t.cols.forEach((c,i)=>{if((c.notnull||isIpk(c))&&row[i]===null)throw new PyErr(SQLI,'NOT NULL constraint failed: '+t.name+'.'+c.name);});
+  t.cols.forEach((c,i)=>{if((c.pk||c.unique)&&row[i]!==null&&t.rows.some(r=>r[i]===row[i]))throw new PyErr(SQLI,'UNIQUE constraint failed: '+t.name+'.'+c.name);});
+  t.rows.push(row);
+  return pki>=0?row[pki]:t.rows.length;
+}
+function runSQL(db,sql,params){
+  if(typeof params==='string')params=[...params];
+  params=params||[];
+  const sp=new Sp(sql,params);
+  const nq=sp.t.filter(x=>x.t==='sym'&&x.v==='?').length;
+  if(nq!==params.length)throw new PyErr(SQLP,'Incorrect number of bindings supplied. The current statement uses '+nq+', and there are '+params.length+' supplied.');
+  const first=sp.t[0];if(!first)return{kind:'empty',rowcount:-1};
+  if(first.t!=='word')sp.fail();
+  if(first.u==='CREATE'){
+    sp.p++;sp.needW('TABLE');let ine=false;
+    if(sp.eatW('IF')){sp.needW('NOT');sp.needW('EXISTS');ine=true;}
+    const name=sp.ident();sp.needS('(');const cols=[],pkc=[];
+    do{
+      if(sp.isW('PRIMARY')){sp.p++;sp.needW('KEY');sp.needS('(');do{pkc.push(sp.ident());}while(sp.eatS(','));sp.needS(')');continue;}
+      if(sp.isW('UNIQUE','FOREIGN','CHECK','CONSTRAINT')){sp.skipItem();continue;}
+      const col={name:sp.ident(),type:'',pk:false,notnull:false,unique:false,auto:false};
+      const words=[];const stop=['PRIMARY','NOT','NULL','UNIQUE','DEFAULT','AUTOINCREMENT','CHECK','REFERENCES','COLLATE'];
+      while(sp.peek()&&sp.peek().t==='word'&&!stop.includes(sp.peek().u))words.push(sp.t[sp.p++].v);
+      col.type=words.join(' ').toUpperCase();
+      if(sp.isS('(')){sp.p++;while(sp.peek()&&!sp.isS(')'))sp.p++;sp.needS(')');}
+      for(;;){
+        if(sp.eatW('PRIMARY')){sp.needW('KEY');col.pk=true;continue;}
+        if(sp.eatW('NOT')){sp.needW('NULL');col.notnull=true;continue;}
+        if(sp.eatW('NULL'))continue;
+        if(sp.eatW('UNIQUE')){col.unique=true;continue;}
+        if(sp.eatW('AUTOINCREMENT')){col.auto=true;continue;}
+        if(sp.eatW('DEFAULT')){col.def=ev(sp.pUn(),[],[]);continue;}
+        if(sp.isW('CHECK','REFERENCES','COLLATE')){sp.p++;sp.skipItem();continue;}
+        break;
+      }
+      cols.push(col);
+    }while(sp.eatS(','));
+    sp.needS(')');sp.finish();
+    pkc.forEach(n=>{const i=colIdx(cols,n);if(i>=0)cols[i].pk=true;});
+    if(findTable(db,name)){if(ine)return{kind:'create',table:name,created:false,cols,rowcount:-1};throw new PyErr(SQLE,'table '+name+' already exists');}
+    db.tables.push({name,cols,rows:[]});
+    return{kind:'create',table:name,created:true,cols,rowcount:-1};
+  }
+  if(first.u==='DROP'){
+    sp.p++;sp.needW('TABLE');let ie=false;if(sp.eatW('IF')){sp.needW('EXISTS');ie=true;}
+    const name=sp.ident();sp.finish();const t=findTable(db,name);
+    if(!t){if(ie)return{kind:'drop',table:name,rowcount:-1,missing:true};throw new PyErr(SQLE,'no such table: '+name);}
+    db.tables.splice(db.tables.indexOf(t),1);return{kind:'drop',table:name,rowcount:-1};
+  }
+  if(first.u==='INSERT'){
+    sp.p++;sp.needW('INTO');const t=getTable(db,sp.ident());let names=null;
+    if(sp.isS('(')){sp.p++;names=[];do{names.push(sp.ident());}while(sp.eatS(','));sp.needS(')');}
+    sp.needW('VALUES');const tuples=[];
+    do{sp.needS('(');const vals=[];do{vals.push(ev(sp.pAdd(),[],[]));}while(sp.eatS(','));sp.needS(')');tuples.push(vals);}while(sp.eatS(','));
+    sp.finish();
+    if(names)names.forEach(n=>{if(colIdx(t.cols,n)<0)throw new PyErr(SQLE,'table '+t.name+' has no column named '+n);});
+    let lastid=null;
+    tuples.forEach(v=>{
+      if(names&&v.length!==names.length)throw new PyErr(SQLE,v.length+' values for '+names.length+' columns');
+      if(!names&&v.length!==t.cols.length)throw new PyErr(SQLE,'table '+t.name+' has '+t.cols.length+' columns but '+v.length+' values were supplied');
+      lastid=insertRow(t,v,names);
+    });
+    return{kind:'insert',table:t.name,rowcount:tuples.length,lastrowid:lastid};
+  }
+  if(first.u==='SELECT'){
+    sp.p++;const distinct=sp.eatW('DISTINCT');let star=false;const items=[];
+    if(sp.isS('*')){sp.p++;star=true;}
+    else do{
+      const st=sp.p;let agg=null,expr=null;const x=sp.peek();
+      if(x&&x.t==='word'&&['COUNT','SUM','AVG','MIN','MAX'].includes(x.u)&&sp.peek(1)&&sp.peek(1).v==='('){
+        sp.p+=2;let arg=null;if(sp.isS('*'))sp.p++;else arg=sp.pOr();sp.needS(')');agg={fn:x.u,arg};
+      }else expr=sp.pOr();
+      const label=sp.sql.slice(sp.t[st].s,sp.t[sp.p-1].e);let alias=null;
+      if(sp.eatW('AS'))alias=sp.ident();
+      items.push({agg,expr,label:alias||label});
+    }while(sp.eatS(','));
+    sp.needW('FROM');const t=getTable(db,sp.ident());
+    let where=null,order=[],limit=null,off=0;
+    if(sp.eatW('WHERE'))where=sp.pOr();
+    if(sp.isW('GROUP'))throw new PyErr(SQLE,'GROUP BY is not supported in this playground');
+    if(sp.eatW('ORDER')){sp.needW('BY');do{const e=sp.pAdd();let desc=false;if(sp.eatW('DESC'))desc=true;else sp.eatW('ASC');order.push({e,desc});}while(sp.eatS(','));}
+    if(sp.eatW('LIMIT')){limit=ev(sp.pAdd(),[],[]);if(sp.eatW('OFFSET'))off=ev(sp.pAdd(),[],[]);}
+    sp.finish();
+    let rows=where?t.rows.filter(r=>truth(ev(where,r,t.cols))===1):t.rows.slice();
+    if(items.some(i=>i.agg)){
+      const out=items.map(i=>{
+        if(!i.agg)return null;const{fn,arg}=i.agg;
+        const vals=arg?rows.map(r=>ev(arg,r,t.cols)).filter(v=>v!=null):rows;
+        if(fn==='COUNT')return vals.length;if(!vals.length)return null;
+        const nums=vals.map(Number);
+        if(fn==='SUM')return nums.reduce((a,b)=>a+b,0);if(fn==='AVG')return nums.reduce((a,b)=>a+b,0)/nums.length;
+        const srt=vals.slice().sort(cmpVals);return fn==='MIN'?srt[0]:srt[srt.length-1];
+      });
+      return{kind:'select',table:t.name,cols:items.map(i=>i.label),rows:[out],rowcount:-1};
+    }
+    const labels=star?t.cols.map(c=>c.name):items.map(i=>i.label);
+    let pairs=rows.map(r=>({src:r,out:star?r.slice():items.map(i=>ev(i.expr,r,t.cols))}));
+    if(order.length)pairs.sort((a,b)=>{for(const o of order){
+      const key=p=>(o.e.t==='lit'&&typeof o.e.v==='number')?p.out[o.e.v-1]:ev(o.e,p.src,t.cols);
+      const x=key(a),y=key(b);let c=x==null?(y==null?0:-1):y==null?1:cmpVals(x,y);if(c)return o.desc?-c:c;}return 0;});
+    let outRows=pairs.map(p=>p.out);
+    if(distinct){const seen=new Set();outRows=outRows.filter(r=>{const k=JSON.stringify(r);if(seen.has(k))return false;seen.add(k);return true;});}
+    if(limit!==null)outRows=outRows.slice(off||0,(off||0)+limit);
+    return{kind:'select',table:t.name,cols:labels,rows:outRows,rowcount:-1};
+  }
+  if(first.u==='UPDATE'){
+    sp.p++;const t=getTable(db,sp.ident());sp.needW('SET');const sets=[];
+    do{const cn=sp.ident();sp.needS('=');sets.push({cn,e:sp.pAdd()});}while(sp.eatS(','));
+    let where=null;if(sp.eatW('WHERE'))where=sp.pOr();sp.finish();
+    sets.forEach(s=>{if(colIdx(t.cols,s.cn)<0)throw new PyErr(SQLE,'no such column: '+s.cn);});
+    let n=0;
+    t.rows.forEach(r=>{
+      if(where&&truth(ev(where,r,t.cols))!==1)return;
+      const nv=r.slice();
+      sets.forEach(s=>{const i=colIdx(t.cols,s.cn);nv[i]=affinity(t.cols[i],ev(s.e,r,t.cols));});
+      t.cols.forEach((c,i)=>{
+        if(nv[i]===null&&(c.notnull||isIpk(c)))throw new PyErr(SQLI,'NOT NULL constraint failed: '+t.name+'.'+c.name);
+        if((c.pk||c.unique)&&nv[i]!==r[i]&&nv[i]!==null&&t.rows.some(o=>o!==r&&o[i]===nv[i]))throw new PyErr(SQLI,'UNIQUE constraint failed: '+t.name+'.'+c.name);
+      });
+      nv.forEach((v,i)=>{r[i]=v;});n++;
+    });
+    return{kind:'update',table:t.name,rowcount:n};
+  }
+  if(first.u==='DELETE'){
+    sp.p++;sp.needW('FROM');const t=getTable(db,sp.ident());let where=null;
+    if(sp.eatW('WHERE'))where=sp.pOr();sp.finish();
+    const keep=[];let n=0;t.rows.forEach(r=>{if(!where||truth(ev(where,r,t.cols))===1)n++;else keep.push(r);});
+    t.rows=keep;return{kind:'delete',table:t.name,rowcount:n};
+  }
+  sp.fail();
+}
+function splitScript(sql){
+  const toks=sqlTok(sql);const out=[];let start=null,end=null;
+  toks.forEach(x=>{if(x.t==='sym'&&x.v===';'){if(start!==null)out.push(sql.slice(start,end));start=null;}else{if(start===null)start=x.s;end=x.e;}});
+  if(start!==null)out.push(sql.slice(start,end));return out;
+}
+
+/* ---------- mini Python ---------- */
+const files={};
+function readStr(s,i){
+  let j=i,prefix='';while(j<s.length&&/[rRfFbBuU]/.test(s[j])){prefix+=s[j];j++;}
+  const q=s[j];if(q!=='"'&&q!=="'")return null;
+  const tri=s.startsWith(q.repeat(3),j),ql=tri?3:1;j+=ql;let raw='';
+  while(j<s.length){
+    if(s.startsWith(q.repeat(ql),j))return{raw,isF:/f/i.test(prefix),isRaw:/r/i.test(prefix),end:j+ql};
+    if(s[j]==='\\'&&j+1<s.length){raw+=s[j]+s[j+1];j+=2;continue;}
+    raw+=s[j++];
+  }
+  throw new PyErr('SyntaxError','unterminated string literal');
+}
+const unesc=r=>r.replace(/\\(n|t|\\|'|"|r)/g,(m,c)=>({n:'\n',t:'\t','\\':'\\',"'":"'",'"':'"',r:'\r'})[c]);
+function toks(s){
+  const out=[];let i=0;
+  while(i<s.length){
+    if(/\s/.test(s[i])){i++;continue;}
+    const st=readStr(s,i);if(st){out.push({t:'str',v:st});i=st.end;continue;}
+    const rest=s.slice(i);let m;
+    if((m=/^\d+(?:\.\d+)?/.exec(rest))){out.push({t:'num',v:parseFloat(m[0])});i+=m[0].length;continue;}
+    if((m=/^[A-Za-z_]\w*/.exec(rest))){out.push({t:'name',v:m[0]});i+=m[0].length;continue;}
+    if((m=/^(==|!=|<=|>=|[()\[\],.+\-*\/=<>:%])/.exec(rest))){out.push({t:'op',v:m[0]});i+=m[0].length;continue;}
+    throw new PyErr('SyntaxError','invalid syntax');
+  }
+  return out;
+}
+function arith(op,a,b){
+  if(op==='+'){
+    if(typeof a==='string'&&typeof b==='string')return a+b;
+    if(typeof a==='number'&&typeof b==='number')return a+b;
+    if(Array.isArray(a)&&Array.isArray(b)){const r=a.concat(b);if(a.__t&&b.__t)r.__t=true;return r;}
+    if(typeof a==='string')throw new PyErr('TypeError','can only concatenate str (not "'+pytype(b)+'") to str');
+  }else if(typeof a==='number'&&typeof b==='number'){
+    if(op==='-')return a-b;if(op==='*')return a*b;
+    if(b===0)throw new PyErr('ZeroDivisionError','division by zero');
+    return op==='/'?a/b:((a%b)+b)%b;
+  }else if(op==='*'&&typeof a==='string'&&typeof b==='number')return a.repeat(Math.max(0,b));
+  throw new PyErr('TypeError',"unsupported operand type(s) for "+op+": '"+pytype(a)+"' and '"+pytype(b)+"'");
+}
+function index(v,i){
+  if(!(Array.isArray(v)||typeof v==='string'))throw new PyErr('TypeError',"'"+pytype(v)+"' object is not subscriptable");
+  if(typeof i!=='number'||!Number.isInteger(i))throw new PyErr('TypeError',pytype(v)+' indices must be integers');
+  const k=i<0?v.length+i:i;
+  if(k<0||k>=v.length)throw new PyErr('IndexError',pytype(v)+' index out of range');
+  return v[k];
+}
+function splitSpec(s){let d=0,q=null,at=-1;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c===q)q=null;continue;}if(c==='"'||c==="'")q=c;else if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;else if(c===':'&&d===0)at=i;}return at<0?[s,'']:[s.slice(0,at),s.slice(at+1)];}
+class Ev{
+  constructor(t,ctx){this.t=t;this.p=0;this.ctx=ctx;}
+  peek(){return this.t[this.p];}
+  isOp(v){const x=this.t[this.p];return!!x&&x.t==='op'&&x.v===v;}
+  eatOp(v){if(this.isOp(v)){this.p++;return true;}return false;}
+  need(v){if(!this.eatOp(v))throw new PyErr('SyntaxError',"invalid syntax (expected '"+v+"')");}
+  done(){return this.p>=this.t.length;}
+  exprList(){const f=this.expr();if(!this.isOp(','))return f;const it=[f];while(this.eatOp(',')){if(this.done())break;it.push(this.expr());}return tup(it);}
+  expr(){let l=this.mul();while(this.isOp('+')||this.isOp('-')){const op=this.t[this.p++].v;l=arith(op,l,this.mul());}return l;}
+  mul(){let l=this.unary();while(this.isOp('*')||this.isOp('/')||this.isOp('%')){const op=this.t[this.p++].v;l=arith(op,l,this.unary());}return l;}
+  unary(){if(this.eatOp('-')){const v=this.unary();if(typeof v!=='number')throw new PyErr('TypeError',"bad operand type for unary -: '"+pytype(v)+"'");return-v;}return this.post();}
+  post(){
+    let v=this.prim();
+    for(;;){
+      if(this.isOp('.')){this.p++;const n=this.t[this.p++];if(!n||n.t!=='name')throw new PyErr('SyntaxError','invalid syntax');
+        if(this.isOp('(')){const a=this.args();v=this.ctx.callMethod(v,n.v,a.args,a.kw);}else v=this.ctx.getAttr(v,n.v);}
+      else if(this.isOp('[')){this.p++;const i=this.expr();this.need(']');v=index(v,i);}
+      else break;
+    }
+    return v;
+  }
+  args(){
+    this.need('(');const args=[],kw={};
+    if(!this.eatOp(')')){do{if(this.isOp(')'))break;const a=this.peek(),b=this.t[this.p+1];
+      if(a&&a.t==='name'&&b&&b.t==='op'&&b.v==='='){this.p+=2;kw[a.v]=this.expr();}else args.push(this.expr());}while(this.eatOp(','));this.need(')');}
+    return{args,kw};
+  }
+  prim(){
+    const x=this.peek();if(!x)throw new PyErr('SyntaxError','invalid syntax');
+    if(x.t==='str'){let v='';while(this.peek()&&this.peek().t==='str'){const s=this.peek().v;this.p++;v+=s.isF?this.fstr(s.raw):(s.isRaw?s.raw:unesc(s.raw));}return v;}
+    if(x.t==='num'){this.p++;return x.v;}
+    if(x.t==='name'){
+      this.p++;
+      if(x.v==='True')return true;if(x.v==='False')return false;if(x.v==='None')return null;
+      if(this.isOp('(')){const a=this.args();return this.ctx.callFunc(x.v,a.args,a.kw);}
+      return this.ctx.getVar(x.v);
+    }
+    if(x.t==='op'&&x.v==='('){this.p++;if(this.eatOp(')'))return tup([]);const f=this.expr();
+      if(this.eatOp(',')){const it=[f];while(!this.isOp(')')){it.push(this.expr());if(!this.eatOp(','))break;}this.need(')');return tup(it);}
+      this.need(')');return f;}
+    if(x.t==='op'&&x.v==='['){this.p++;const it=[];while(!this.isOp(']')){it.push(this.expr());if(!this.eatOp(','))break;}this.need(']');return it;}
+    throw new PyErr('SyntaxError','invalid syntax');
+  }
+  fstr(raw){
+    let out='',lit='',i=0;
+    while(i<raw.length){
+      const c=raw[i];
+      if(c==='{'&&raw[i+1]==='{'){lit+='{';i+=2;continue;}
+      if(c==='}'&&raw[i+1]==='}'){lit+='}';i+=2;continue;}
+      if(c==='{'){
+        let d=1,j=i+1;while(j<raw.length&&d>0){if(raw[j]==='{')d++;else if(raw[j]==='}')d--;j++;}
+        const[ex,spec]=splitSpec(raw.slice(i+1,j-1));
+        const e2=new Ev(toks(ex),this.ctx);let val=e2.expr();
+        const m=/^\.(\d+)f$/.exec(spec);
+        out+=unesc(lit)+(m?Number(val).toFixed(Number(m[1])):str(val));lit='';i=j;continue;
+      }
+      lit+=c;i++;
+    }
+    return out+unesc(lit);
+  }
+}
+const MOD={__kind:'mod'};
+const BUILTINS=['print','len','str','int','float','range','list'];
+class Ctx{
+  constructor(src){this.src=src;this.vars={};this.mods=new Set();this.out='';this.trace=[];this.conns=[];this.curLine=0;this.silent=false;this.lastSelect=null;}
+  step(kind,title,detail,code,force){if(this.silent&&!force)return;this.trace.push({line:this.curLine,kind,title,detail:detail||'',code:code||''});}
+  getVar(n){
+    if(this.mods.has(n))return MOD;if(Object.prototype.hasOwnProperty.call(this.vars,n))return this.vars[n];
+    if(BUILTINS.includes(n))return{__kind:'builtin',name:n};
+    throw new PyErr('NameError',"name '"+n+"' is not defined");
+  }
+  getAttr(o,n){
+    if(o&&o.__kind==='cursor'){if(n==='rowcount')return o.rowcount;if(n==='lastrowid')return o.lastrowid;
+      if(n==='description')return o.cols?tup(o.cols.map(c=>tup([c,null,null,null,null,null,null]))):null;}
+    if(o&&o.__kind==='conn'&&n==='in_transaction')return o.pend.length>0;
+    throw new PyErr('AttributeError',"'"+(o&&o.__kind?'sqlite3.'+({conn:'Connection',cursor:'Cursor',mod:'module'})[o.__kind]:pytype(o))+"' object has no attribute '"+n+"'");
+  }
+  callFunc(n,a,kw){
+    switch(n){
+      case'print':{const sep=kw.sep!==undefined?kw.sep:' ',end=kw.end!==undefined?kw.end:'\n';const t=a.map(str).join(sep)+end;this.out+=t;
+        this.step('read','Showed something on the screen',t.trim().slice(0,90));return null;}
+      case'len':if(Array.isArray(a[0])||typeof a[0]==='string')return a[0].length;throw new PyErr('TypeError',"object of type '"+pytype(a[0])+"' has no len()");
+      case'str':return str(a[0]===undefined?'':a[0]);
+      case'int':{const v=a[0];if(typeof v==='number')return Math.trunc(v);if(typeof v==='string'&&/^\s*-?\d+\s*$/.test(v))return parseInt(v,10);
+        throw new PyErr('ValueError',"invalid literal for int() with base 10: "+repr(v));}
+      case'float':{const v=Number(a[0]);if(Number.isNaN(v))throw new PyErr('ValueError','could not convert string to float: '+repr(a[0]));return v;}
+      case'range':{let s=0,e,st=1;if(a.length===1)e=a[0];else{s=a[0];e=a[1];if(a[2])st=a[2];}const r=[];for(let i=s;st>0?i<e:i>e;i+=st){r.push(i);if(r.length>5000)break;}return r;}
+      case'list':return Array.isArray(a[0])?a[0].slice():[];
+    }
+    if(Object.prototype.hasOwnProperty.call(this.vars,n))throw new PyErr('TypeError',"'"+pytype(this.vars[n])+"' object is not callable");
+    throw new PyErr('NameError',"name '"+n+"' is not defined");
+  }
+  callMethod(o,n,a,kw){
+    if(o&&o.__kind==='mod'){
+      if(n==='connect'){
+        if(typeof a[0]!=='string')throw new PyErr('TypeError','connect() argument 1 must be str');
+        const file=a[0];const existed=file in files;
+        if(file!==':memory:'&&!existed)files[file]={tables:[]};
+        const c={__kind:'conn',file,work:clone(file===':memory:'?{tables:[]}:files[file]),closed:false,pend:[],lost:[]};
+        this.conns.push(c);
+        this.step('setup','Built a bridge to the file '+file,file===':memory:'?'A notebook that lives only in memory.':(existed?'The file already existed, so Python opened it.':'The file did not exist, so the computer created it.'));
+        return c;
+      }
+      throw new PyErr('AttributeError',"module 'sqlite3' has no attribute '"+n+"'");
+    }
+    if(o&&o.__kind==='conn'){
+      if(n==='cursor'){this.chk(o);this.step('setup','Woke up the robot messenger','This cursor will carry your SQL notes.');return{__kind:'cursor',conn:o,rows:[],pos:0,cols:null,rowcount:-1,lastrowid:null};}
+      if(n==='commit'){this.chk(o);const k=o.pend.length;
+        if(k){if(o.file!==':memory:')files[o.file]=clone(o.work);o.pend=[];this.step('save','Pressed SAVE (commit)',k+' change'+(k>1?'s are':' is')+' now safely stored in '+o.file+'.');}
+        else this.step('save','Pressed SAVE (commit)','There was nothing waiting to be saved.');return null;}
+      if(n==='rollback'){this.chk(o);o.work=clone(o.file===':memory:'?{tables:[]}:files[o.file]);o.pend=[];this.step('save','Went back to the last save','Unsaved changes were undone on purpose.');return null;}
+      if(n==='close'){if(!o.closed){o.closed=true;o.lost=o.pend;o.pend=[];
+        this.step('setup','Hung up the phone',o.lost.length?'Changes that were never saved have been thrown away.':'Everything was already saved.');}return null;}
+      if(n==='execute'){const c={__kind:'cursor',conn:o,rows:[],pos:0,cols:null,rowcount:-1,lastrowid:null};this.run(c,a[0],a[1]);return c;}
+    }
+    if(o&&o.__kind==='cursor'){
+      if(n==='execute'){this.run(o,a[0],a[1]);return o;}
+      if(n==='executemany'){this.many(o,a[0],a[1]);return o;}
+      if(n==='executescript'){this.script(o,a[0]);return o;}
+      if(n==='fetchall'||n==='fetchone'||n==='fetchmany'){
+        this.chk(o.conn);const rest=o.rows.length-o.pos;
+        const take=n==='fetchall'?rest:n==='fetchone'?Math.min(1,rest):Math.min(a[0]===undefined?1:a[0],rest);
+        const got=o.rows.slice(o.pos,o.pos+take);o.pos+=take;
+        this.step('read','The robot handed over '+got.length+' row'+(got.length===1?'':'s'),n==='fetchall'?'fetchall() gives a list. Each row is a tuple.':'');
+        return n==='fetchone'?(got[0]||null):got;
+      }
+      if(n==='close')return null;
+    }
+    if(typeof o==='string'){
+      const m={upper:()=>o.toUpperCase(),lower:()=>o.toLowerCase(),strip:()=>o.trim(),title:()=>o.replace(/\w\S*/g,w=>w[0].toUpperCase()+w.slice(1).toLowerCase()),capitalize:()=>o.charAt(0).toUpperCase()+o.slice(1).toLowerCase(),join:()=>a[0].map(str).join(o)};
+      if(m[n])return m[n]();
+    }
+    if(Array.isArray(o)&&n==='append'){o.push(a[0]);return null;}
+    throw new PyErr('AttributeError',"'"+(o&&o.__kind==='conn'?'sqlite3.Connection':o&&o.__kind==='cursor'?'sqlite3.Cursor':pytype(o))+"' object has no attribute '"+n+"'");
+  }
+  chk(c){if(c.closed)throw new PyErr(SQLP,'Cannot operate on a closed database.');}
+  note(res,sql,c){
+    const T=res.table,n=res.rowcount,s=n===1?'':'s',one=sql.replace(/\s+/g,' ').trim();
+    const unsaved='Not saved to the file yet. Call connection.commit().';
+    if(res.kind==='create')this.step('create',res.created?'Drew a new table called '+T:'Table '+T+' is already there, so nothing new was drawn',res.created?'Columns: '+res.cols.map(x=>x.name+' ('+(x.type||'any')+')').join(', ')+(c.pend.length?'.':'. CREATE TABLE saves by itself.'):'',one);
+    else if(res.kind==='insert')this.step('insert','Added '+n+' new row'+s+' to '+T,unsaved,one);
+    else if(res.kind==='select')this.step('read','Looked in '+T+' and found '+res.rows.length+' row'+(res.rows.length===1?'':'s'),'The rows wait inside the cursor. Use fetchall() to pick them up.',one);
+    else if(res.kind==='update')this.step('update','Repainted '+n+' row'+s+' in '+T,n?unsaved:'No row matched the WHERE rule, so nothing changed.',one);
+    else if(res.kind==='delete')this.step('delete','Threw away '+n+' row'+s+' from '+T,n?unsaved:'No row matched the WHERE rule, so nothing was removed.',one);
+    else if(res.kind==='drop')this.step('delete','Removed the whole table '+T,'',one);
+  }
+  after(res,c){
+    if(res.kind==='insert'||res.kind==='update'||res.kind==='delete')c.pend.push({kind:res.kind,table:res.table,n:res.rowcount});
+    if((res.kind==='create'||res.kind==='drop')&&!c.pend.length&&c.file!==':memory:')files[c.file]=clone(c.work);
+  }
+  run(cur,sql,params){
+    this.chk(cur.conn);
+    if(typeof sql!=='string')throw new PyErr('TypeError','execute() argument 1 must be str, not '+pytype(sql));
+    const p=Array.isArray(params)||typeof params==='string'?(typeof params==='string'?params:params.map(v=>v===true?1:v===false?0:v)):(params==null?[]:null);
+    if(p===null)throw new PyErr(SQLP,'parameters are of unsupported type');
+    const res=runSQL(cur.conn.work,sql,p);
+    this.after(res,cur.conn);
+    cur.rows=(res.rows||[]).map(r=>tup(r.slice()));cur.pos=0;cur.cols=res.kind==='select'?res.cols:null;
+    cur.rowcount=res.rowcount;if(res.lastrowid!=null)cur.lastrowid=res.lastrowid;
+    if(res.kind==='select')this.lastSelect={sql:sql.replace(/\s+/g,' ').trim(),cols:res.cols,rows:res.rows};
+    this.note(res,sql,cur.conn);
+  }
+  many(cur,sql,seq){
+    this.chk(cur.conn);if(!Array.isArray(seq))throw new PyErr('TypeError',"executemany() needs a list of tuples");
+    let total=0,last=null;
+    seq.forEach(ps=>{const r=runSQL(cur.conn.work,sql,Array.isArray(ps)?ps:[ps]);total+=Math.max(r.rowcount,0);last=r;this.after(r,cur.conn);});
+    if(last){last.rowcount=total;cur.rowcount=total;this.note(last,sql,cur.conn);}
+  }
+  script(cur,sql){
+    this.chk(cur.conn);const c=cur.conn;if(c.pend.length){c.pend=[];}
+    const parts=splitScript(sql);parts.forEach(s=>runSQL(c.work,s,[]));
+    if(c.file!==':memory:')files[c.file]=clone(c.work);
+    this.step('save','Ran '+parts.length+' notes in one go','executescript() saves everything when it finishes.',sql.replace(/\s+/g,' ').trim());
+  }
+  evalText(t){const e=new Ev(toks(t),this);const v=e.exprList();if(!e.done())throw new PyErr('SyntaxError','invalid syntax');return v;}
+  runBlock(nodes){nodes.forEach(n=>this.exec(n));}
+  exec(node){
+    this.curLine=node.line;
+    if(node.kind==='for')return this.execFor(node);
+    const t=node.text;let m;
+    if(/^(if|elif|else|while|def|class|try|except|finally|with|return|lambda|from)\b/.test(t))
+      throw new PyErr('NotInPlayground',"'"+t.split(/\s/)[0]+"' is not supported in this playground. Stick to the sqlite3 lines, print and for loops.");
+    if((m=/^import\s+(\w+)(?:\s+as\s+(\w+))?$/.exec(t))){
+      if(m[1]!=='sqlite3')throw new PyErr('ModuleNotFoundError',"No module named '"+m[1]+"' (this playground only has sqlite3)");
+      this.mods.add(m[2]||'sqlite3');this.step('setup','Opened the toolbox called sqlite3',"Python's helper for talking to small databases.");return;}
+    if(t==='pass')return;
+    if((m=/^([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*=(?!=)\s*([\s\S]+)$/.exec(t))){
+      const names=m[1].split(',').map(s=>s.trim());const v=this.evalText(m[2]);
+      if(names.length===1)this.vars[names[0]]=v;else this.unpack(names,v);return;}
+    if((m=/^([A-Za-z_]\w*)\s*(\+|-)=\s*([\s\S]+)$/.exec(t))){this.vars[m[1]]=arith(m[2],this.getVar(m[1]),this.evalText(m[3]));return;}
+    this.evalText(t);
+  }
+  unpack(names,v){
+    if(!Array.isArray(v))throw new PyErr('TypeError',"cannot unpack non-iterable "+pytype(v)+" object");
+    if(v.length<names.length)throw new PyErr('ValueError','not enough values to unpack (expected '+names.length+', got '+v.length+')');
+    if(v.length>names.length)throw new PyErr('ValueError','too many values to unpack (expected '+names.length+')');
+    names.forEach((n,i)=>{this.vars[n]=v[i];});
+  }
+  execFor(node){
+    const m=/^for\s+(.+?)\s+in\s+([\s\S]+):$/.exec(node.text);if(!m)throw new PyErr('SyntaxError','invalid syntax');
+    const names=m[1].replace(/^\(|\)$/g,'').split(',').map(s=>s.trim()).filter(Boolean);
+    const it=this.evalText(m[2]);let items;
+    if(it&&it.__kind==='cursor'){items=it.rows.slice(it.pos);it.pos=it.rows.length;}
+    else if(Array.isArray(it))items=it;else if(typeof it==='string')items=[...it];
+    else throw new PyErr('TypeError',"'"+pytype(it)+"' object is not iterable");
+    this.step('read','Went through '+items.length+' item'+(items.length===1?'':'s')+' one at a time','The indented lines repeat for each one.',node.text);
+    const prev=this.silent;
+    for(let k=0;k<items.length;k++){
+      if(k>0)this.silent=true;
+      if(names.length===1)this.vars[names[0]]=items[k];else this.unpack(names,items[k]);
+      this.runBlock(node.body);
+    }
+    this.silent=prev;
+  }
+}
+function splitLogical(src){
+  const lines=[];let cur='',depth=0,quote=null,line=1,start=1,i=0;const n=src.length;
+  const push=()=>{const t=cur.trim();if(t){const ind=cur.match(/^[ \t]*/)[0].replace(/\t/g,'    ').length;lines.push({indent:ind,text:t,line:start});}cur='';};
+  while(i<n){
+    const c=src[i];
+    if(quote){
+      if(quote.length===3){if(src.startsWith(quote,i)){cur+=quote;i+=3;quote=null;continue;}}
+      else{if(c==='\\'){cur+=c+(src[i+1]||'');i+=2;continue;}if(c===quote)quote=null;else if(c==='\n')throw new PyErr('SyntaxError','unterminated string literal',line);}
+      if(c==='\n')line++;cur+=c;i++;continue;
+    }
+    if(c==='#'){while(i<n&&src[i]!=='\n')i++;continue;}
+    if(c==='"'||c==="'"){if(src.startsWith(c.repeat(3),i)){quote=c.repeat(3);cur+=quote;i+=3;continue;}quote=c;cur+=c;i++;continue;}
+    if('([{'.includes(c))depth++;
+    if(')]}'.includes(c)){depth--;if(depth<0)throw new PyErr('SyntaxError',"unmatched '"+c+"'",line);}
+    if(c==='\n'){line++;if(depth>0){cur+=' ';i++;continue;}push();start=line;i++;continue;}
+    cur+=c;i++;
+  }
+  if(quote)throw new PyErr('SyntaxError','unterminated triple-quoted string',start);
+  if(depth>0)throw new PyErr('SyntaxError',"'(' was never closed",start);
+  push();return lines;
+}
+function parseBlock(lines,idx,indent){
+  const out=[];
+  while(idx<lines.length){
+    const L=lines[idx];if(L.indent<indent)break;
+    if(L.indent>indent)throw new PyErr('IndentationError','unexpected indent',L.line);
+    if(/^for\s.+:$/.test(L.text)){
+      const nx=lines[idx+1];
+      if(!nx||nx.indent<=L.indent)throw new PyErr('IndentationError',"expected an indented block after 'for' statement on line "+L.line,L.line);
+      const r=parseBlock(lines,idx+1,nx.indent);out.push({kind:'for',text:L.text,line:L.line,body:r[0]});idx=r[1];continue;
+    }
+    out.push({kind:'stmt',text:L.text,line:L.line});idx++;
+  }
+  return[out,idx];
+}
+function runProgram(src){
+  src=src.replace(/\r\n?/g,'\n');const ctx=new Ctx(src);let err=null;
+  try{const lines=splitLogical(src);const r=parseBlock(lines,0,0);ctx.runBlock(r[0]);}
+  catch(e){err=e instanceof PyErr?e:new PyErr('InternalError',String(e&&e.message||e));if(!err.line)err.line=ctx.curLine||1;
+    ctx.curLine=err.line;ctx.step('error',err.ptype+': '+err.pmsg,'The program stopped here.','',true);}
+  const lost=[];
+  ctx.conns.forEach(c=>{const l=c.closed?c.lost:c.pend;if(l.length)lost.push({file:c.file,kinds:l.map(x=>x.kind.toUpperCase())});});
+  return{stdout:ctx.out,err,trace:ctx.trace,lastSelect:ctx.lastSelect,lost,unclosed:ctx.conns.some(c=>!c.closed)};
+}
+
+/* ---------- lesson data ---------- */
+const HEAD=`import sqlite3
+connection = sqlite3.connect("school.db")
+cursor = connection.cursor()
+cursor.execute("CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, grade TEXT)")
+`;
+const SHOW=`
+cursor.execute("SELECT * FROM students")
+for row in cursor.fetchall():
+    print(row)
+`;
+const EXAMPLES={
+full:{label:'Full program',code:`# Import sqlite3 module
+import sqlite3
+
+# Connect to the database file named "school.db"
+# If the file does not exist, SQLite will create it automatically
+connection = sqlite3.connect("school.db")
+
+# Create a cursor object
+# Cursor is used to execute SQL queries
+cursor = connection.cursor()
+
+# Create "students" table if it does not exist
+cursor.execute("""CREATE TABLE IF NOT EXISTS students
+    (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, grade TEXT)""")
+
+# (Optional) Insert sample data
+cursor.execute("INSERT INTO students (name, age, grade) VALUES ('Ali', 14, '8th')")
+cursor.execute("INSERT INTO students (name, age, grade) VALUES ('Sara', 15, '9th')")
+
+# Save changes
+connection.commit()
+
+# This query selects all columns (*) from the table named "students"
+cursor.execute("SELECT * FROM students")
+
+# Fetch all records returned by the query
+# fetchall() returns a list of rows/records
+records = cursor.fetchall()
+
+# Display all records
+# Loop through each row in the records list
+for row in records:
+    # Print each row of the table
+    print(row)
+
+# Close the database connection
+connection.close()
+`},
+make:{label:'Make a table',code:`import sqlite3
+connection = sqlite3.connect("school.db")
+cursor = connection.cursor()
+
+# Draw a table called students with four columns
+cursor.execute("""CREATE TABLE IF NOT EXISTS students (
+    id INTEGER PRIMARY KEY,
+    name TEXT,
+    age INTEGER,
+    grade TEXT
+)""")
+
+connection.close()
+print("The table is ready!")
+`},
+create:{label:'Create',code:HEAD+`
+# CREATE: put new cards into the table
+cursor.execute("INSERT INTO students (name, age, grade) VALUES ('Zara', 13, '7th')")
+
+# Press save, or the new card disappears
+connection.commit()
+`+SHOW+`connection.close()
+`},
+read:{label:'Read',code:HEAD+`
+# READ: look at the cards. Nothing changes, so no commit is needed.
+cursor.execute("SELECT * FROM students")
+records = cursor.fetchall()
+print("How many students?", len(records))
+for row in records:
+    print(row)
+
+# Ask for only some columns, and only some rows
+cursor.execute("SELECT name, age FROM students WHERE age > 13 ORDER BY age DESC")
+print(cursor.fetchall())
+
+connection.close()
+`},
+update:{label:'Update',code:HEAD+`
+# UPDATE: repaint one card. WHERE says which card.
+cursor.execute("UPDATE students SET grade = '10th' WHERE name = 'Sara'")
+connection.commit()
+print("Rows changed:", cursor.rowcount)
+`+SHOW+`connection.close()
+`},
+delete:{label:'Delete',code:`import sqlite3
+# Connect to the database
+connection = sqlite3.connect("school.db")
+# Create a cursor object
+cursor = connection.cursor()
+# Execute DELETE query (example: delete student with ID = 1)
+cursor.execute("DELETE FROM students WHERE id = 1")
+# Save changes
+connection.commit()
+# Display confirmation
+print("Record deleted successfully")
+# Close the connection
+connection.close()
+`},
+bonus:{label:'Bonus: ? blanks',code:HEAD+`
+# Use ? blanks when a value comes from a variable
+new_name = "Hamza"
+new_age = 13
+cursor.execute("INSERT INTO students (name, age, grade) VALUES (?, ?, ?)", (new_name, new_age, "7th"))
+connection.commit()
+
+cursor.execute("SELECT * FROM students WHERE name = ?", (new_name,))
+for row in cursor.fetchall():
+    print(f"Found {row[1]}, age {row[2]}, grade {row[3]}")
+connection.close()
+`},
+turn:{label:'Your turn',code:`import sqlite3
+connection = sqlite3.connect("school.db")
+cursor = connection.cursor()
+
+# Write your SQL notes here, for example:
+# cursor.execute("SELECT * FROM students")
+
+# Save, show the table, and hang up
+connection.commit()
+cursor.execute("SELECT * FROM students")
+for row in cursor.fetchall():
+    print(row)
+connection.close()
+`}};
+const ORDER=['full','make','create','read','update','delete','bonus','turn'];
+const MISTAKES={
+nocommit:HEAD+`
+cursor.execute("INSERT INTO students (name, age, grade) VALUES ('Mona', 12, '6th')")
+
+# Oops: no commit() here!
+connection.close()
+print("Mona was added... or was she?")
+`,
+delall:HEAD+`
+# No WHERE, so every card is removed
+cursor.execute("DELETE FROM students")
+connection.commit()
+print("Done. Is anything left?")
+`,
+typo:HEAD+`
+cursor.execute("SELECT * FROM studentz")
+print(cursor.fetchall())
+`,
+noimport:`connection = sqlite3.connect("school.db")
+cursor = connection.cursor()
+`,
+dupid:HEAD+`
+cursor.execute("INSERT INTO students (id, name, age, grade) VALUES (100, 'Copy', 10, '5th')")
+cursor.execute("INSERT INTO students (id, name, age, grade) VALUES (100, 'Copy 2', 11, '6th')")
+connection.commit()
+`,
+noquotes:HEAD+`
+cursor.execute("INSERT INTO students (name, age, grade) VALUES (Mona, 12, '6th')")
+connection.commit()
+`};
+const tb=(db,n)=>db&&db.tables.find(t=>t.name.toLowerCase()===n);
+const cv=(t,r,c)=>r[t.cols.findIndex(x=>x.name.toLowerCase()===c)];
+const CHALLENGES=[
+{text:'Add a student named Zara, age 13, grade 7th, and save it.',hint:'INSERT INTO, then connection.commit().',
+ test:db=>{const t=tb(db,'students');return!!t&&t.rows.some(r=>cv(t,r,'name')==='Zara'&&cv(t,r,'age')===13&&cv(t,r,'grade')==='7th');},
+ sol:HEAD+`cursor.execute("INSERT INTO students (name, age, grade) VALUES ('Zara', 13, '7th')")
+connection.commit()
+`+SHOW+`connection.close()
+`},
+{text:"Class activity: change Sara's grade to 10th, save, and print the updated table.",hint:'UPDATE ... SET ... WHERE name = ...',
+ test:db=>{const t=tb(db,'students');return!!t&&t.rows.some(r=>cv(t,r,'name')==='Sara'&&cv(t,r,'grade')==='10th');},
+ sol:EXAMPLES.update.code},
+{text:'Delete Ali, save, then print the table to prove he is gone.',hint:'DELETE FROM students WHERE name = ...',
+ test:(db,b)=>{const had=t=>!!t&&t.rows.some(r=>cv(t,r,'name')==='Ali');return had(tb(b,'students'))&&!!tb(db,'students')&&!had(tb(db,'students'));},
+ sol:HEAD+`cursor.execute("DELETE FROM students WHERE name = 'Ali'")
+connection.commit()
+`+SHOW+`connection.close()
+`}];
+const QUIZ=[
+{q:'What does connection.commit() do?',o:['Saves your changes into the database file','Closes the connection','Reads every row from the table','Creates a new table'],a:0,why:'commit() is the save button. INSERT, UPDATE and DELETE are only temporary until you call it.'},
+{q:'Which SQL word brings rows back so you can look at them?',o:['INSERT','UPDATE','DELETE','SELECT'],a:3,why:'SELECT reads data and changes nothing.'},
+{q:'In the story, what is the cursor?',o:['The bridge to the database','The file school.db','A robot messenger that carries SQL notes and brings back answers','The save button'],a:2,why:'The connection is the bridge. The cursor is the robot that runs across it.'},
+{q:'You run DELETE FROM students; with no WHERE. What happens?',o:['Only the first row is removed','Nothing, SQL asks which row you mean','Every row in the table is removed','The table itself disappears'],a:2,why:'The empty grid stays, but every card is gone. DROP TABLE is the command that removes the table itself.'},
+{q:'What does cursor.fetchall() give you?',o:['A list of rows, each row is a tuple','One single number','The name of the table','Nothing, it only prints'],a:0,why:'You get something like [(1, \'Ali\', 14, \'8th\'), (2, \'Sara\', 15, \'9th\')].'},
+{q:'Why does every student row get an id?',o:['To make the table look nice','Because Python needs it to connect','So the table can be saved','So each row has its own unique sticker and rows never get mixed up'],a:3,why:'That is the primary key. No two rows may share one.'},
+{q:"Which line changes only Sara's grade?",o:["UPDATE students SET grade = '10th'","UPDATE students SET grade = '10th' WHERE name = 'Sara'","INSERT INTO students SET grade = '10th'","SELECT grade FROM students WHERE name = 'Sara'"],a:1,why:'Without WHERE, every student would get 10th. WHERE picks the one row.'}];
+function seed(){
+  const db={tables:[]};
+  runSQL(db,'CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, grade TEXT)');
+  [["'Ali', 14, '8th'"],["'Sara', 15, '9th'"],["'Hamza', 13, '7th'"],["'Ayesha', 15, '9th'"]].forEach(v=>runSQL(db,'INSERT INTO students (name, age, grade) VALUES ('+v[0]+')'));
+  files['school.db']=db;
+}
+return{runProgram,files,clone,seed,EXAMPLES,ORDER,MISTAKES,CHALLENGES,QUIZ,repr};
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const LH=22,PAD=12;
+const code=$('code'),nums=$('nums'),hl=$('hl'),cons=$('console'),notes=$('notes'),traceEl=$('trace');
+let running=false,curTab='full',done=new Set();
+const reduce=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* explorer */
+const EX={row:['A row is one whole card. Everything about Zainab sits on one line.'],col:['A column is one question every card answers. This one is Age.'],cell:["A cell is one single answer. Zainab's age is 30."],key:['The ID is the sticker number. No two cards share one, so the computer never mixes up two Zainabs.']};
+function explore(m){
+  document.querySelectorAll('#exSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  document.querySelectorAll('#exTable [data-c]').forEach(c=>{
+    const r=c.dataset.r,k=Number(c.dataset.c);let on=false,key=false;
+    if(m==='row')on=r==='1';if(m==='col')on=k===2;if(m==='cell')on=r==='1'&&k===2;if(m==='key'){on=k===0;key=on;}
+    c.classList.toggle('hl',on&&!key);c.classList.toggle('hlk',key);
+  });
+  $('exCap').textContent=EX[m][0];
+}
+$('exSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)explore(b.dataset.m);});
+explore('row');
+
+/* editor */
+function gutter(){const n=code.value.split('\n').length;let s='';for(let i=1;i<=n;i++)s+=i+'\n';nums.textContent=s;sync();}
+function sync(){nums.style.transform='translateY('+(-code.scrollTop)+'px)';if(hl.dataset.line)place(Number(hl.dataset.line));}
+function place(line){hl.dataset.line=line;hl.hidden=false;hl.style.top=(PAD+(line-1)*LH-code.scrollTop)+'px';}
+function setHl(line,scrollTo){
+  if(!line){hl.hidden=true;hl.dataset.line='';return;}
+  if(scrollTo){const top=PAD+(line-1)*LH;if(top<code.scrollTop||top>code.scrollTop+code.clientHeight-LH*2)code.scrollTop=Math.max(0,top-LH*3);}
+  place(line);
+}
+code.addEventListener('input',()=>{gutter();setHl(0);});
+code.addEventListener('scroll',sync);
+let escNext=false;
+code.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){escNext=true;return;}
+  if(e.key==='Tab'&&!e.shiftKey){if(escNext){escNext=false;return;}e.preventDefault();const s=code.selectionStart;code.setRangeText('    ',s,code.selectionEnd,'end');gutter();}
+  else if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();run();}
+  else escNext=false;
+});
+
+/* tabs */
+function tabs(active){
+  $('tabs').innerHTML=E.ORDER.map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===active)+'">'+esc(E.EXAMPLES[k].label)+'</button>').join('');
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)loadTab(b.dataset.k);});
+function loadTab(k){curTab=k;tabs(k);code.value=E.EXAMPLES[k].code;gutter();code.scrollTop=0;setHl(0);}
+function loadCode(c,runIt){curTab=null;tabs(null);code.value=c;gutter();code.scrollTop=0;setHl(0);
+  $('playground').scrollIntoView({behavior:reduce()?'auto':'smooth',block:'start'});if(runIt)run();}
+$('resetCode').onclick=()=>{if(curTab)loadTab(curTab);else loadTab('full');};
+$('emptyDb').onclick=()=>{for(const k in E.files)delete E.files[k];renderFiles(null);$('result').innerHTML='<p class="hint">Run a SELECT to see the robot\'s answer here.</p>';notes.innerHTML='<div class="co info"><b>school.db is empty.</b>The file has no tables. Run "Make a table" first.</div>';};
+$('seedDb').onclick=()=>{E.seed();renderFiles(null);notes.innerHTML='<div class="co info"><b>Sample students added.</b>Ali, Sara, Hamza and Ayesha are saved in school.db.</div>';};
+
+/* output */
+const HINTS=[
+[/no such table/,'The robot looked for a table with that name and found nothing. Check the spelling, or CREATE the table first.'],
+[/UNIQUE constraint/,'Two cards cannot share one ID sticker. Leave id out and the database picks a free number for you.'],
+[/NOT NULL/,'That column must have a value. Give it one in your INSERT.'],
+[/no such column/,'That word is not a column in the table. If it is a text value, put quote marks around it. Otherwise check the column names.'],
+[/name 'sqlite3' is not defined/,"Python does not know the word sqlite3 yet. Add import sqlite3 at the very top."],
+[/NameError/,'Python does not know that name. Did you spell it right, or forget to create it on an earlier line?'],
+[/syntax error|incomplete input|unrecognized token/,'The database did not understand the note. Check commas, brackets, quotes and the spelling of SQL words like SELECT and FROM.'],
+[/closed database/,'You already hung up with close(). Do everything before close().'],
+[/bindings/,'The number of ? blanks must match the number of values in your tuple. A single value needs a trailing comma, like (name,).'],
+[/values were supplied|values for/,'The number of values must match the number of columns you listed.'],
+[/IndentationError/,'Python lines inside a for loop must be pushed in with the same number of spaces.'],
+[/SyntaxError/,'Python could not read that line. Check brackets and quote marks.']];
+function renderConsole(res){
+  let h='';if(res.stdout)h+=esc(res.stdout);
+  if(res.err){const e=res.err,ln=(code.value.split('\n')[e.line-1]||'').trim();
+    h+='<span class="e">Traceback (most recent call last):\n  File "main.py", line '+e.line+', in &lt;module&gt;\n    '+esc(ln)+'\n'+esc(e.ptype+': '+e.pmsg)+'</span>';}
+  if(!h)h='<span class="d">Nothing was printed. Add print(...) lines to see things here.</span>';
+  cons.innerHTML=h;
+  let n='';
+  if(res.err){const full=res.err.ptype+': '+res.err.pmsg;const hit=HINTS.find(x=>x[0].test(full));
+    n+='<div class="co bad"><b>In plain words</b>'+esc(hit?hit[1]:'Something went wrong on line '+res.err.line+'. Read the last line of the red message.')+'</div>';}
+  else if(res.lost.length){const l=res.lost[0];n+='<div class="co warn"><b>Heads up: nothing was saved.</b>'+esc(l.kinds.join(', '))+' ran, but commit() was never called. '+esc(l.file)+' did not change. Add connection.commit() before close().</div>';}
+  else if(res.unclosed)n+='<div class="co info"><b>Tip</b>You never called connection.close(). Python tidied up this time, but it is a good habit.</div>';
+  notes.innerHTML=n;
+}
+function addTrace(s){
+  if(traceEl.dataset.empty!=='0'){traceEl.innerHTML='';traceEl.dataset.empty='0';}
+  const li=document.createElement('li');li.className='k-'+s.kind;li.tabIndex=0;
+  li.innerHTML='<span class="ln">Line '+s.line+'</span><div class="tt">'+esc(s.title)+'</div>'+(s.detail?'<div class="dd">'+esc(s.detail)+'</div>':'')+(s.code?'<pre>'+esc(s.code)+'</pre>':'');
+  const go=()=>setHl(s.line,true);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter')go();};
+  traceEl.appendChild(li);traceEl.scrollTop=traceEl.scrollHeight;
+}
+function gridHTML(cols,rows,opts){
+  opts=opts||{};
+  let h='<div class="scroll"><table class="grid"><thead><tr>'+cols.map(c=>'<th>'+esc(c.name||c)+(c.type!==undefined?'<small>'+esc((c.type||'any')+(c.pk?' · key':''))+'</small>':'')+'</th>').join('')+'</tr></thead><tbody>';
+  if(!rows.length&&!(opts.gone&&opts.gone.length))h+='<tr><td class="empty" colspan="'+cols.length+'">No rows yet. The table is an empty grid waiting for cards.</td></tr>';
+  rows.forEach((r,i)=>{const d=opts.diff&&opts.diff.res[i];
+    h+='<tr class="'+(d?d.cls:'')+'">'+r.map((v,k)=>'<td class="'+(d&&d.cells[k]?'chg':'')+'">'+(v===null?'<span class="nul">NULL</span>':esc(v))+'</td>').join('')+'</tr>';});
+  (opts.gone||[]).forEach(r=>{h+='<tr class="gone">'+r.map(v=>'<td>'+(v===null?'NULL':esc(v))+'</td>').join('')+'</tr>';});
+  return h+'</tbody></table></div>';
+}
+function diffTable(t,bt){
+  const res=t.rows.map(()=>({cls:'',cells:[]})),gone=[];
+  if(!bt){res.forEach(r=>{r.cls='new';});return{res,gone};}
+  const pki=t.cols.findIndex(c=>c.pk);
+  if(pki>=0){
+    const bm=new Map(bt.rows.map(r=>[r[pki],r])),am=new Set(t.rows.map(r=>r[pki]));
+    t.rows.forEach((r,i)=>{const b=bm.get(r[pki]);if(!b)res[i].cls='new';else{const ch=r.map((v,k)=>v!==b[k]);if(ch.some(Boolean)){res[i].cls='changed';res[i].cells=ch;}}});
+    bt.rows.forEach(r=>{if(!am.has(r[pki]))gone.push(r);});
+  }else{
+    const cnt=new Map();bt.rows.forEach(r=>{const k=JSON.stringify(r);cnt.set(k,(cnt.get(k)||0)+1);});
+    t.rows.forEach((r,i)=>{const k=JSON.stringify(r);if(cnt.get(k)>0)cnt.set(k,cnt.get(k)-1);else res[i].cls='new';});
+    bt.rows.forEach(r=>{const k=JSON.stringify(r);if(cnt.get(k)>0){cnt.set(k,cnt.get(k)-1);gone.push(r);}});
+  }
+  return{res,gone};
+}
+function renderFiles(before){
+  const names=Object.keys(E.files);
+  if(!names.length){$('files').innerHTML='<div class="file"><div class="fh"><span>school.db</span><span>no file</span></div><div class="emptyfile">There is no database file yet. Run a program that connects to school.db and one will be created.</div></div>';return;}
+  $('files').innerHTML=names.map(n=>{
+    const db=E.files[n],bdb=before&&before[n];
+    let body='';
+    if(!db.tables.length)body='<div class="emptyfile">The file exists but has no tables yet. A table is created with CREATE TABLE.</div>';
+    db.tables.forEach(t=>{
+      const bt=bdb&&bdb.tables.find(x=>x.name===t.name);const d=before?diffTable(t,bt||null):null;
+      body+='<div class="tc"><div class="tn">'+esc(t.name)+'<small>'+t.rows.length+' row'+(t.rows.length===1?'':'s')+'</small></div>'+gridHTML(t.cols,t.rows,{diff:d,gone:d?d.gone:[]})+'</div>';
+    });
+    if(before&&bdb)bdb.tables.filter(bt=>!db.tables.find(t=>t.name===bt.name)).forEach(bt=>{body+='<div class="co bad" style="margin:10px 12px"><b>Table removed</b>'+esc(bt.name)+' no longer exists.</div>';});
+    return'<div class="file"><div class="fh"><span>'+esc(n)+'</span><span>saved on disk</span></div>'+body+'</div>';
+  }).join('');
+}
+function renderResult(res){
+  const s=res.lastSelect;
+  $('result').innerHTML=s?'<pre class="codebox" style="margin-bottom:10px">'+esc(s.sql)+'</pre>'+gridHTML(s.cols,s.rows)+'<p class="hint">'+s.rows.length+' row'+(s.rows.length===1?'':'s')+' came back.</p>':'<p class="hint">Run a SELECT to see the robot\'s answer here.</p>';
+}
+function renderChallenges(){
+  $('chl').innerHTML=E.CHALLENGES.map((c,i)=>'<li class="'+(done.has(i)?'done':'')+'" id="ch'+i+'"><span class="tick">'+(done.has(i)?'✓':'')+'</span><div><div>'+esc(c.text)+'</div><div class="hint" style="margin:2px 0 0">Hint: '+esc(c.hint)+'</div><div class="acts"><button class="btn small" data-sol="'+i+'">Show solution</button></div><div class="sol"><button class="btn small primary" data-load-sol="'+i+'">Load it in the editor</button></div></div></li>').join('');
+}
+$('chl').addEventListener('click',e=>{
+  const a=e.target.closest('[data-sol]'),b=e.target.closest('[data-load-sol]');
+  if(a)a.closest('li').classList.toggle('show');
+  if(b)loadCode(E.CHALLENGES[Number(b.dataset.loadSol)].sol,true);
+});
+function checkChallenges(before){
+  let msg='';
+  E.CHALLENGES.forEach((c,i)=>{if(!done.has(i)&&E.files['school.db']&&c.test(E.files['school.db'],before['school.db'])){done.add(i);msg='Mission complete: '+c.text;}});
+  renderChallenges();$('chStatus').textContent=msg||(done.size+' of '+E.CHALLENGES.length+' missions done.');
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(quiet){
+  if(running)return;running=true;$('runBtn').disabled=true;
+  const before=E.clone(E.files);
+  const res=E.runProgram(code.value);
+  traceEl.innerHTML='';traceEl.dataset.empty='1';
+  const slow=$('slow').checked&&!quiet;
+  if(!res.trace.length)traceEl.innerHTML='<li class="k-setup"><span class="tt">Nothing ran</span></li>';
+  if(slow){cons.innerHTML='<span class="d">Running in slow motion...</span>';notes.innerHTML='';
+    for(const s of res.trace){addTrace(s);setHl(s.line,true);await sleep(700);}setHl(0);}
+  else res.trace.forEach(addTrace);
+  renderConsole(res);renderFiles(quiet?null:before);renderResult(res);
+  if(!quiet)checkChallenges(before);
+  running=false;$('runBtn').disabled=false;
+}
+$('runBtn').onclick=()=>run();
+
+/* load buttons */
+document.addEventListener('click',e=>{
+  const l=e.target.closest('[data-load]'),m=e.target.closest('[data-mistake]');
+  if(l)loadCode(E.EXAMPLES[l.dataset.load].code,true);
+  if(m)loadCode(E.MISTAKES[m.dataset.mistake],true);
+});
+
+/* quiz */
+let score=0,answered=0;
+$('quizBox').innerHTML=E.QUIZ.map((q,i)=>'<fieldset data-i="'+i+'"><legend>'+(i+1)+'. '+esc(q.q)+'</legend><div class="opts">'+q.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o)+'</button>').join('')+'</div><p class="why" hidden></p></fieldset>').join('');
+$('quizBox').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b)return;const f=b.closest('fieldset'),q=E.QUIZ[Number(f.dataset.i)],k=Number(b.dataset.k);
+  f.querySelectorAll('.opt').forEach((o,j)=>{o.disabled=true;if(j===q.a)o.classList.add('right');});
+  if(k===q.a)score++;else b.classList.add('wrong');
+  const w=f.querySelector('.why');w.hidden=false;w.textContent=(k===q.a?'Correct. ':'Not quite. ')+q.why;
+  answered++;$('score').textContent=answered===E.QUIZ.length?'You got '+score+' out of '+E.QUIZ.length+'.':score+' correct so far.';
+});
+
+/* start */
+E.files['school.db']&&delete E.files['school.db'];
+loadTab('full');renderChallenges();$('chStatus').textContent='0 of '+E.CHALLENGES.length+' missions done.';
+traceEl.dataset.empty='1';
+run(true);
+})();
+</script>
+
+</body></html>
